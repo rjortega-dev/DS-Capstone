@@ -1,0 +1,11 @@
+name: ds-capstone
+channels:
+  - conda-forge
+dependencies:
+  - python
+  - pandas
+  - numpy
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - jupyter
