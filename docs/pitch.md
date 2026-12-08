@@ -2,91 +2,80 @@
 
 ## 1. Business Problem Scenario
 
-**Business problem:** New short-term rental hosts and property managers in
-Denver have no reliable way to choose a launch price. Too high and the listing
-sits empty with no reviews, which makes it harder to rank later. Too low and
-the host loses money every night. Most rely on guesswork or copying a few
-nearby listings.
+**Business problem:** New short-term rental hosts and property managers in Denver have no reliable way to choose a launch price. Too high and the listing sits empty with no reviews, which makes it harder to rank later. Too low and the host loses money every night. Most rely on guesswork or copying a few nearby listings.
 
-**Stakeholders:** Independent hosts launching a first listing; small
-property-management firms adding units.
+**Stakeholders:** Independent hosts launching a first listing; small property-management firms adding units.
 
-**Goal:** Give a new host a data-backed recommended nightly price and range,
-and show which features (size, neighborhood, amenities) drive price.
+**Goal:** Give a new host a data-backed recommended nightly price and range, and show which features (size, neighborhood, amenities) are associated with higher prices.
 
-**Why machine learning:** Price depends on many interacting factors that a
-simple rule of thumb can't capture. A model can learn these patterns from
-thousands of existing listings.
+**Why machine learning:** Price depends on many interacting factors that a simple rule of thumb can't capture. A model can learn these patterns from thousands of existing listings.
 
-**Dataset:** Inside Airbnb, Denver detailed listings (Sept 2026 snapshot).
-4,955 listings, about 4,282 with a price, 90 columns. See `data/README.md`.
+**Dataset:** Inside Airbnb, Denver detailed listings (Sept 2026 snapshot). 4,955 listings, about 4,282 with a price, 90 columns. After cleaning, 4,277 listings remain. See `data/README.md`.
+
+**Key variables:** room type, property type, guest capacity, bedrooms, beds, bathrooms, neighborhood, latitude/longitude, minimum nights, and the amenities list. The target is the nightly asking price.
+
+**Why this fits:** The listings are what a new host would actually compete against, and they describe the same property facts a host knows before launch, so a model trained on them can price a new unit.
 
 **Success metrics**
 
-- Technical: MAE in dollars, R², and the share of predictions within [TODO]%
-  of the listed price, compared against a baseline of the neighborhood median.
-- Business: [TODO]
+- Technical: MAE in dollars, median absolute percentage error, R² on log price, and the share of predictions within 20% of the listed price. A simple baseline (median price by neighborhood and room type) gets about 21% of predictions within 20%, with a median error of 46%. Target: at least 55% of predictions within 20% of the listed price and a median error under 18%, which would more than double the baseline's 21%. Set after preliminary results, as a modest stretch beyond the untuned models.
+- Business: Cut the typical pricing error by at least half compared with the neighborhood-median guess (about $119 per night today), so a new host's launch price lands closer to the market rate. Checked on the held-out test set as the average dollar error per night and the share of listings priced within 20%.
 
-**Limitations:** asking price rather than booked price; only listings open to
-booking; single snapshot (no seasonality); mostly entire homes.
+**Limitations:**
+
+- Asking price rather than booked price.
+- Only listings open to booking on the scrape date.
+- Single snapshot, so no seasonality.
+- Mostly entire homes (about 85%).
+- About 45% of listings come from hosts with more than one listing, so the model learns the pricing of professional operators. A first-time host with one unit may price differently.
 
 ## 2. Problem-Solving Process
 
 ### 2.1 Data Acquisition and Understanding
 
-- **Acquisition:** Download Inside Airbnb's Denver detailed listings file
-  (Sept 2026 snapshot) and keep it unmodified in `data/raw/`. Steps are
-  documented in `data/README.md`.
-- **Quality assessment plan:** Check shape and dtypes; missing values per
-  column (some columns are entirely empty); duplicate listing IDs; invalid
-  prices (the max is $96,899, which is not a real nightly rate); and whether
-  missing prices are related to availability.
-- **Visualization strategy:** Price distribution (raw and log); price by room
-  type, neighborhood and number of guests; a map of listings colored by price;
-  correlations among numeric features; amenity frequency versus price.
+- **Acquisition:** Download Inside Airbnb's Denver detailed listings file (Sept 2026 snapshot) and keep it unmodified in `data/raw/`. Steps are documented in `data/README.md`.
+- **Quality assessment (done in `notebooks/00_data_check.ipynb`):** shape and dtypes; missing values per column (14 columns are entirely empty); invalid prices (max of $96,899); the relationship between missing prices and availability (missing prices mostly have no open dates); and repeated hosts.
+- **Visualization strategy:** Price distribution (raw and log); price by room type, neighborhood and number of guests; a map of listings colored by price; correlations among numeric features; amenity frequency versus price.
 
 ### 2.2 Data Preparation and Feature Engineering
 
-- **Cleaning:** Convert price from text to a number; drop listings with no
-  price or with clearly invalid values, using a documented rule based on price
-  relative to size; remove columns that are empty or unavailable to a new host.
-- **Preventing leakage:** Use only features a new host would know at launch.
-  Exclude reviews, ratings, availability, superhost status and any column
-  derived from price or bookings.
-- **Feature engineering:** Bathrooms parsed from the text field; amenity
-  count plus flags for key amenities (e.g. parking, air conditioning,
-  hot tub); distance to downtown from latitude and longitude; rare property
-  types grouped together.
-- **Pipeline:** A scikit-learn `ColumnTransformer` inside a `Pipeline`:
-  median imputation and scaling for numeric features, most-frequent imputation
-  and one-hot encoding for categorical features (unknown categories ignored),
-  followed by the model. The data is split 80/20 before any fitting, and the
-  test set is used once at the end.
+- **Cleaning:** Convert price from text to a number. Drop listings with no price, and drop the 5 listings priced above $500 per guest, which is a clear break from the rest of the distribution (the 99.9th percentile is about $626 per guest).
+- **Preventing leakage:** Use only features a new host would know at launch. Excluded: price-derived columns (`price_quote_*`, `estimated_revenue_*`, `estimated_occupancy_*`), reviews and ratings, availability and calendar fields, and host-history fields. `host_id` is used only to group the train/test split and cross-validation, never as a feature. The license field is left out because the license number appears to encode a year, which would stand in for host tenure.
+- **Feature engineering:** Bathroom count and a shared-bathroom flag parsed from `bathrooms_text`; total amenity count; 16 yes/no amenity flags chosen by hand from common amenities (e.g. hot tub, pool, parking, air conditioning, washer); distance to downtown from latitude and longitude; rare property types and neighborhoods grouped into an "infrequent" category by the encoder.
+- **Pipeline:** A scikit-learn `ColumnTransformer` inside a `Pipeline`: median imputation and scaling for numeric features, most-frequent imputation and one-hot encoding for categorical features, followed by the model, with log-transformed price as the target. The amenity flags are computed before the pipeline since they come from a fixed hand-picked list and learn nothing from the data. The data is split before any fitting.
 
 ### 2.3 Modeling Strategy
 
 - **Target:** log of nightly price, converted back to dollars for reporting.
-- **Split:** 80/20 train/test, split by host so that one host's listings never
-  appear on both sides. The test set is used once, at the end.
-- **Baseline:** predict the median price of the listing's neighborhood and room
-  type. Any real model has to beat this.
+- **Split:** 80/20 train/test, split by host (3,476 training and 801 test listings, with no host on both sides). No modeling decision (features, tuning, model choice) uses the test set; it is scored once, at the end.
+- **Baseline:** median price for the listing's neighborhood and room type. Result under 5-fold grouped cross-validation: MAE $118.58, median percentage error 46%, 21% of predictions within 20% of the listed price.
 - **Algorithms (three, plus the baseline):**
   1. Ridge regression: simple, interpretable, a linear reference point.
-  2. Random forest: captures interactions (e.g. size x neighborhood) with
-     little tuning.
-  3. Gradient boosting (HistGradientBoostingRegressor, optionally XGBoost):
-     usually strongest on tabular data.
-- **Cross-validation:** 5-fold GroupKFold on the training set, grouped by host,
-  to prevent repeated-host leakage.
-- **Hyperparameter tuning:** randomized search over wide ranges, then a
-  narrower grid search around the best settings, scored with the same
-  grouped cross-validation. Each model is tuned with the same budget so the
-  comparison is fair.
-- **Metrics:** MAE in dollars; median absolute percentage error; R2 on log
-  price; and the share of predictions within [TODO]% of the listed price.
-  Dollar MAE alone is dominated by expensive listings, so percentage-based
-  metrics matter for the typical host.
-- **Selection:** best cross-validated score, with a preference for the simpler
-  model if the difference is small.
+  2. Random forest: captures interactions (e.g. size x neighborhood) with little tuning.
+  3. Gradient boosting (HistGradientBoostingRegressor, optionally XGBoost): usually strongest on tabular data.
+- **Cross-validation:** 5-fold GroupKFold on the training set, grouped by host, to prevent repeated-host leakage.
+- **Hyperparameter tuning:** randomized search over wide ranges, then a narrower grid search around the best settings, scored with the same grouped cross-validation. Each model gets the same tuning budget so the comparison is fair.
+- **Metrics:** MAE in dollars; median absolute percentage error; R² on log price; and the share of predictions within 20% of the listed price. Dollar MAE alone is dominated by expensive listings, so percentage-based metrics matter for the typical host.
+- **Selection:** best cross-validated score, with a preference for the simpler model if the difference is small.
+- **Preliminary results (untuned, 5-fold grouped CV on training data):**
+
+  | Model                                      | MAE     | Median % error | Within 20% | R² (log) |
+  | ------------------------------------------ | ------- | -------------- | ---------- | -------- |
+  | Baseline (neighborhood + room type median) | $118.58 | 46.1%          | 21.2%      | 0.09     |
+  | Ridge                                      | $69.41  | 25.7%          | 39.5%      | 0.67     |
+  | Gradient boosting                          | $61.12  | 19.6%          | 50.7%      | 0.75     |
+  | Random forest                              | $61.14  | 19.3%          | 51.6%      | 0.75     |
+
+  Both tree models roughly halve the baseline's dollar error and are statistically tied at this stage. Tuning will decide between them.
 
 ## 3. Timeline and Scope
+
+TODO
+
+### Potential challenges / areas needing more research
+
+- Repeated hosts: grouped splitting is needed to avoid inflated scores.
+- Messy price data: outliers and listings with missing prices. A sensitivity check will test whether the cleaning rule changes the results.
+- Amenities are a long tail (over 2,600 distinct values), so only common ones are kept.
+- Interpreting feature importance: amenity effects reflect association, not cause, and I will need to explain this clearly to a non-technical audience.
+- New for me: GroupKFold, log-target regression, and tuning with grouped cross-validation.
