@@ -68,6 +68,19 @@
 
   Both tree models roughly halve the baseline's dollar error and are statistically tied at this stage. Tuning will decide between them.
 
+### 2.5 Conceptual Framework
+
+![Solution pipeline flowchart](img/pipeline_flowchart.png)
+
+The project follows CRISP-DM. The stages depend on each other like this:
+
+- **Split before fitting:** the 80/20 host-grouped split (step 6) must happen before any pipeline is fit (step 7). Everything that learns from data (imputing, scaling, encoding) is fit on training data only.
+- **The test set is locked:** it is created at step 6 and not used again until step 10. No tuning or model choice looks at it.
+- **Cleaning and features feed everything:** the cleaning rules and leakage audit (steps 3-5) decide what the models can see, so any change there means re-running the pipeline, tuning and comparison.
+- **Tuning depends on the pipeline:** hyperparameter search (step 9) runs inside the same grouped cross-validation, so scores are comparable across models.
+- **Iteration loop:** if cross-validated results miss the target, I return to cleaning or feature engineering. MVP peer feedback feeds the same loop.
+- **Interpretation and business impact** (steps 11-12) depend on the final model from step 10. The presentation (step 13) depends on all of them.
+
 ## 3. Timeline and Scope
 
 TODO
