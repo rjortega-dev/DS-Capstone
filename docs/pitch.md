@@ -83,10 +83,29 @@ The project follows CRISP-DM. The stages depend on each other like this:
 
 ## 3. Timeline and Scope
 
-TODO
+Assumes no work from Dec 20 to Jan 1. The model is frozen and scored once on
+the test set in January, after peer feedback.
+
+| Stage                                        | Dates               | What gets done                                                                                                                                            |
+| -------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dataset finalization and problem formulation | Dec 3 - 9 (done)    | Dataset chosen and checked, repo set up, business problem and metrics defined, baseline and first models run                                              |
+| Pitch submission                             | Dec 9 - 11          | Finish 2.4 and timeline; submit Fri Dec 11 (due Dec 12)                                                                                                   |
+| Exploratory Data Analysis                    | Dec 14              | `01_eda.ipynb`: distributions, price by room type, size and neighborhood, map, amenity versus price; written insights                                     |
+| Data Preprocessing                           | Dec 15              | `02_preprocessing.ipynb`: cleaning and feature code, custom transformer, full sklearn Pipeline, host-grouped 80/20 split                                  |
+| Model Development                            | Dec 16              | `03_modeling.ipynb`: Ridge, random forest, gradient boosting; randomized then narrower search with grouped CV; document each iteration                    |
+| Model Evaluation and Refinement (pre-MVP)    | Dec 17              | Cross-validated comparison, permutation importance, partial-dependence plots, error analysis, draft conclusions (no test scoring yet)                     |
+| MVP post                                     | Dec 18 (due Dec 19) | Project brief, v1 notebook and README, written reflection                                                                                                 |
+| Peer review                                  | Dec 18 - 19         | Review a peer's MVP once their posts are up                                                                                                               |
+| Break                                        | Dec 20 - Jan 3      | No work                                                                                                                                                   |
+| Apply feedback and refine                    | Jan 4               | Read peer feedback, make changes, optional sensitivity check on the price cutoff                                                                          |
+| Final evaluation                             | Jan 5               | Freeze model; score once on the held-out test set; compute business metrics                                                                               |
+| Documentation and Reporting                  | Jan 6               | Business impact and recommendations, README with run instructions, code comments and cleanup, notebooks run clean, environment file verified from scratch |
+| Executive presentation and video             | Jan 7               | Slides for non-technical executives, record video                                                                                                         |
+| Final Review and Submission                  | Jan 8 (due Jan 9)   | Quality check, showcase post and peer feedback, submit project and discussion                                                                             |
 
 ### Potential challenges / areas needing more research
 
+- Tight schedule: the MVP is due a week after the pitch, and a break follows it, so the core modeling must be done before Dec 18. If I fall behind, I will cut extras (XGBoost, the sensitivity check) before cutting evaluation or documentation.
 - Repeated hosts: grouped splitting is needed to avoid inflated scores.
 - Messy price data: outliers and listings with missing prices. A sensitivity check will test whether the cleaning rule changes the results.
 - Amenities are a long tail (over 2,600 distinct values), so only common ones are kept.
