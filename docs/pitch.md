@@ -68,6 +68,33 @@
 
   Both tree models roughly halve the baseline's dollar error and are statistically tied at this stage. Tuning will decide between them.
 
+### 2.4 Results Interpretation and Communication
+
+- **Turning metrics into business insight:** Report error in plain terms: the
+  typical miss in dollars per night, and the share of listings priced within
+  20% of the listed price (about ±$32 on a $160 listing). Compare against the
+  neighborhood-median guess a host might use today. The recommended price
+  range comes from the spread of out-of-fold prediction errors, for example
+  the middle 80% of errors around the predicted price.
+- **Where the model works and where it doesn't:** Break errors down by price
+  band, room type and neighborhood, so a host knows when to trust the
+  estimate (typical entire homes) and when not to (luxury or very large
+  properties).
+- **Visualizations:**
+  - Model comparison across cross-validation folds (bar chart with spread).
+  - Predicted versus actual price, and error by price band.
+  - Permutation importance: how much accuracy drops when a feature is
+    shuffled.
+  - Partial-dependence plots for a few features (e.g. guests, bedrooms,
+    distance to downtown, a couple of amenities).
+  - A map of listings colored by prediction error.
+- **Explaining it to non-technical stakeholders:** Lead with the decision
+  ("here is a price and range for your new listing") before the method.
+  Use one worked example listing. Describe the model as "learning from
+  thousands of comparable listings," avoid jargon, and state limits plainly:
+  these are asking prices, importance shows association and not cause, and
+  the model reflects Denver in one season.
+
 ### 2.5 Conceptual Framework
 
 ![Solution pipeline flowchart](img/pipeline_flowchart.png)
@@ -83,7 +110,7 @@ The project follows CRISP-DM. The stages depend on each other like this:
 
 ## 3. Timeline and Scope
 
-Assumes no work from Dec 20 to Jan 1. The model is frozen and scored once on
+Assumes no work from Dec 20 to Jan 3. The model is frozen and scored once on
 the test set in January, after peer feedback.
 
 | Stage                                        | Dates               | What gets done                                                                                                                                            |
@@ -96,6 +123,7 @@ the test set in January, after peer feedback.
 | Model Evaluation and Refinement (pre-MVP)    | Dec 17              | Cross-validated comparison, permutation importance, partial-dependence plots, error analysis, draft conclusions (no test scoring yet)                     |
 | MVP post                                     | Dec 18 (due Dec 19) | Project brief, v1 notebook and README, written reflection                                                                                                 |
 | Peer review                                  | Dec 18 - 19         | Review a peer's MVP once their posts are up                                                                                                               |
+| Buffer / catch-up                            | Dec 12 - 13, Dec 19 | Unscheduled time for anything that slips before the MVP                                                                                                   |
 | Break                                        | Dec 20 - Jan 3      | No work                                                                                                                                                   |
 | Apply feedback and refine                    | Jan 4               | Read peer feedback, make changes, optional sensitivity check on the price cutoff                                                                          |
 | Final evaluation                             | Jan 5               | Freeze model; score once on the held-out test set; compute business metrics                                                                               |
