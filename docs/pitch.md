@@ -66,7 +66,7 @@
   | Gradient boosting                          | $61.12  | 19.6%          | 50.7%      | 0.75     |
   | Random forest                              | $61.14  | 19.3%          | 51.6%      | 0.75     |
 
-  Both tree models roughly halve the baseline's dollar error and are statistically tied at this stage. Tuning will decide between them.
+  Both tree models roughly halve the baseline's dollar error and are nearly tied (the difference is tiny). Tuning will decide between them.
 
 ### 2.4 Results Interpretation and Communication
 
