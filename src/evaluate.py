@@ -4,6 +4,7 @@ from sklearn.base import clone
 from sklearn.metrics import r2_score
 from sklearn.model_selection import GroupKFold
 from sklearn.base import BaseEstimator, RegressorMixin
+from sklearn.metrics import make_scorer
 
 def metrics(y_true, y_pred):
     ape = (y_pred - y_true).abs() / y_true
@@ -53,3 +54,21 @@ class MedianBaseline(BaseEstimator, RegressorMixin):
         pred = pd.Series(self.by_key_.reindex(idx).values, index=X.index)
         pred = pred.fillna(X[keys[1]].map(self.by_room_)).fillna(self.global_)
         return pred.values
+
+def _male(y, p):
+    return float(np.mean(np.abs(np.log(np.asarray(p)) - np.log(np.asarray(y)))))
+
+def _within20(y, p):
+    y, p = np.asarray(y), np.asarray(p)
+    return float(np.mean(np.abs(p - y) / y <= 0.20))
+
+def _mdape(y, p):
+    y, p = np.asarray(y), np.asarray(p)
+    return float(np.median(np.abs(p - y) / y))
+
+SCORING = {
+    "neg_male": make_scorer(_male, greater_is_better=False),
+    "neg_mae": "neg_mean_absolute_error",
+    "neg_mdape": make_scorer(_mdape, greater_is_better=False),
+    "within20": make_scorer(_within20),
+}

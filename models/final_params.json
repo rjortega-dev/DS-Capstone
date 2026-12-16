@@ -1,0 +1,15 @@
+{
+  "final_model": "HistGB",
+  "hgb": {
+    "learning_rate": 0.02,
+    "max_iter": 350,
+    "max_leaf_nodes": 16,
+    "min_samples_leaf": 10
+  },
+  "ridge_alpha": 11.5,
+  "rf": {
+    "max_depth": null,
+    "max_features": 0.15,
+    "min_samples_leaf": 2
+  }
+}

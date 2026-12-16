@@ -1,0 +1,17 @@
+{
+  "Ridge": {
+    "regressor__model__alpha": 11.462107403425028
+  },
+  "HistGB": {
+    "regressor__model__l2_regularization": 0.02715581955282941,
+    "regressor__model__learning_rate": 0.027371751200935983,
+    "regressor__model__max_iter": 234,
+    "regressor__model__max_leaf_nodes": 16,
+    "regressor__model__min_samples_leaf": 17
+  },
+  "RandomForest": {
+    "regressor__model__max_depth": 20,
+    "regressor__model__max_features": 0.21646759543664196,
+    "regressor__model__min_samples_leaf": 2
+  }
+}
