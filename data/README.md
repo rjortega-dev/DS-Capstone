@@ -13,14 +13,16 @@ Files used:
 
 - Date shown on the Inside Airbnb download page: 25 September 2026
 - `last_scraped` values in the file: 2026-09-28 to 2026-09-29
-- Downloaded on: [DATE YOU DOWNLOADED]
+- Downloaded on: December 3rd, 2026
 - Rows: 4,955 listings, 90 columns
 
 ## License and attribution
 
-Inside Airbnb data is published under a Creative Commons Attribution 4.0
-license (verify on the site's data license page before submitting).
-Data compiled by Inside Airbnb from publicly available Airbnb information.
+Inside Airbnb datasets are available under the Creative Commons Attribution 4.0
+International (CC BY 4.0) licence. Credit: Inside Airbnb, Denver, Colorado,
+United States, listings data dated 25 September 2026,
+https://insideairbnb.com/get-the-data/. Publicly available data compiled by
+Inside Airbnb from Airbnb listings.
 
 ## How to reproduce
 
