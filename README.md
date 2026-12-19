@@ -88,15 +88,19 @@ different rental markets and is not a lever for raising a nightly price.
 ## Changes since the pitch
 
 Added the long-stay flag and a second baseline after the EDA showed how
-strongly minimum stay drives price. Preliminary numbers in the pitch differ by about 1% from the same models rerun
-here. They were produced on a different machine and environment (Python 3.11
-on a Mac vs. the pinned environment below); a different scikit-learn version
-is the likely cause, but I did not verify it.
+strongly minimum stay drives price. Preliminary numbers in the pitch differ by
+about 1% from the same models rerun here. Rerunning the same notebook in the
+Anaconda base environment (Python 3.11.5, scikit-learn 1.3.0) reproduces the
+pitch table exactly, so the difference comes from library versions changing
+the cross-validation folds, not from the code. Differences under about $0.70
+in cross-validated MAE are within that noise. The pinned environment below was
+built from scratch (conda 23.7.4, `--solver=libmamba`), and rerunning
+notebook 02 in it reproduces the results in this README exactly.
 
 ## How to run
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment.yml --solver=libmamba
 conda activate ds-capstone
 ```
 
