@@ -2,8 +2,8 @@
 
 A machine learning project that predicts a launch nightly price for new Denver short-term rentals, with a price range. Built as a capstone for the Flatiron School AI & Data Science Immersive Program.
 
-**Status:** MVP (peer feedback stage). The test set has not been scored yet; it
-will be scored once, after the model is frozen.
+**Status:** MVP (peer feedback stage). The final model was scored once on the
+held-out test set (notebook `05`); results are below.
 
 ## The problem
 
@@ -39,6 +39,8 @@ in [`data/README.md`](data/README.md). Prices are hosts' **asking prices**.
    host-grouped cross-validation on the training set only.
 4. **Interpret** (`04_interpretation`): permutation importance, partial
    dependence, error analysis and a price range.
+5. **Evaluate** (`05_final_evaluation`): the frozen model and two baselines
+   scored once on the held-out test set.
 
 ## Results (cross-validated, training set)
 
@@ -65,6 +67,31 @@ listings; dollar error is larger for short-stay because prices are higher.
   1.48x, so a $250 prediction comes with a range of about $170 to $370. Built
   on four folds and applied to the fifth, it covered 78-81% of listings.
 
+## Test-set results (scored once)
+
+The final model was scored once on the 801 held-out listings
+(`05_final_evaluation`).
+
+|                                           | MAE       | Median error | Within 20% of listed price |
+| ----------------------------------------- | --------- | ------------ | -------------------------- |
+| **Gradient boosting (final)**             | **$56.8** | **19.3%**    | **50.9%**                  |
+| Baseline: neighborhood + room type median | $107.6    | 42.5%        | 25.0%                      |
+| Baseline: + long-stay flag                | $86.9     | 30.6%        | 35.0%                      |
+
+Short-stay listings alone (419): MAE $75.5, median error 19.7%, 50.1% within
+20% (baseline MAEs: $138.1 and $120.3). Long-stay listings (379): MAE $36.1,
+median error 18.9%, 51.7% within 20%.
+
+The cross-validated results held up (50.9% vs 52.0% within 20%; the gap is
+within sampling error of about 1.8 points). MAE falls 47% against the first
+baseline and 35% against the stronger one. **The pitch targets were not
+met:** 50.9% within 20% (goal 55%), a 19.3% median error (goal under 18%) and
+a 47% MAE cut (goal: at least half; cross-validation had reached 50%).
+
+The 80% price range (0.69x to 1.48x the prediction), built from training-set
+errors, contained the actual price for 82.3% of test listings (82.1%
+short-stay, 82.3% long-stay).
+
 ## What drives the model
 
 Minimum stay and property size dominate (shuffling them raises average error
@@ -82,8 +109,12 @@ different rental markets and is not a lever for raising a nightly price.
 - Weak for shared rooms (24 listings), predictions above $500 (37% within
   20%) and properties for 9+ guests (36% within 20%); the single price range
   is probably too narrow there.
-- Results are cross-validated on the data used for tuning, so they are
-  slightly optimistic. The test set is scored once in January.
+- Cross-validated results were slightly optimistic (52.0% vs 50.9% within 20%
+  on the test set, within sampling error). The test set was scored once and
+  not used for any decision. With 801 listings (419 short-stay), segment
+  results carry roughly ±2 to ±5 points of uncertainty.
+- Price-range coverage was not checked separately for shared rooms, 9+
+  guest properties or predictions above $500.
 
 ## Changes since the pitch
 
@@ -110,7 +141,7 @@ Open the notebooks in `notebooks/` and run them in order (they use relative
 paths, so run from that folder). Results were produced with Python 3.10,
 scikit-learn 1.7.2, pandas 2.3.3 and numpy 2.2.5. `02` writes the split to
 `data/processed/`; `03` writes tuned settings to `models/` and is the slowest
-notebook; `04` reads them.
+notebook; `04` reads them and `05` scores the test set using the saved settings.
 
 ## Repository
 
@@ -119,7 +150,7 @@ data/raw/            Inside Airbnb listings (unmodified)
 data/processed/      saved train/test split IDs
 docs/                project pitch and flowchart
 models/              tuned settings and results tables
-notebooks/           00 data check, 01 EDA, 02 preprocessing, 03 modeling, 04 interpretation
+notebooks/           00 data check, 01 EDA, 02 preprocessing, 03 modeling, 04 interpretation, 05 final evaluation
 src/                 shared cleaning, pipeline and evaluation code
 environment.yml      pinned environment
 ```
